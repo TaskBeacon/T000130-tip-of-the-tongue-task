@@ -6,7 +6,7 @@ from pyglet.window import key
 from psyflow import TaskSettings,StimBank,StimUnit,initialize_exp,initialize_triggers,load_config,context_from_config,runtime_context
 from psyflow.sim.contracts import Action
 from src.run_trial import run_trial
-from src.utils import summarize
+from src.utils import prepare_protocol, summarize
 root=Path(__file__).resolve().parents[1];out=root/'validation';out.mkdir(exist_ok=True)
 cfg=load_config(str(root/'config/config_qa.yaml'))
 cfg['raw']['qa']['output_dir']='outputs/native_semantic'
@@ -40,6 +40,7 @@ class Responder:
 ctx.responder=Responder()
 with runtime_context(ctx):
  settings=TaskSettings.from_dict(cfg['task_config']);settings.add_subinfo({'subject_id':130});settings.triggers=cfg['trigger_config']
+ prepare_protocol(settings,cfg['raw'],'qa')
  for p in ['fixation','judgment','known_answer','initial_sound','character_count','related_words','resolution','verification','alternative_target','saved']:setattr(settings,p+'_duration',.28)
  win,kb=initialize_exp(settings);bank=StimBank(win,cfg['stim_config']).preload_all();bank.get('editor').editable=False;trigger=initialize_triggers(mock=True)
  bank.get('instruction').draw();win.getMovieFrame(buffer='back');win.saveMovieFrames(str(out/'native_instruction.png'));win.flip()

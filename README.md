@@ -7,7 +7,7 @@
 | URL / Repository | https://github.com/TaskBeacon/T000130-tip-of-the-tongue-task |
 | Short Description | Original Chinese definition elicitation with partial information and target verification |
 | Created By | TaskBeacon |
-| Date Updated | 2026-08-31 |
+| Date Updated | 2026-12-12 |
 | PsyFlow Version | 43e52fbfb5900e894d51ee7551cae971bb01f34e (Unicode TextBox2 adapter required) |
 | PsychoPy Version | 2025.2.4 |
 | Modality | Behavioral, visual definitions and keyboard/text |
@@ -68,6 +68,10 @@ No adaptive controller.
 All settings are from `config/config.yaml`.
 
 ### a. Subject Info
+
+Each reduced row includes `subject_id`, `run_mode` (human, qa or sim), and `schedule_seed` (130031 for the supplied profiles). Use anonymous codes. Exclude synthetic sessions from research. The human entry rejects test profiles, text fixtures and prefilled editors before registration.
+
+The four-item QA and sampler profiles exercise known, unknown, full partial-report and early F4 branches. Only the sampler profile supplies synthetic text. Its F4 case leaves an unsubmitted initial-sound draft, which must stay outside the accuracy denominator. A missing or backward software timestamp leaves resolution latency empty without changing typed confirmation. The archived 2026-08-31 traces predate these changes.
 
 | Field | Meaning |
 |---|---|

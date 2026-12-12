@@ -184,6 +184,15 @@ task:
       accepted:
       - 榻榻米
   synthetic_fixture: true
+  synthetic_text:
+    tot01:
+      initial_sound: r
+      resolution: 日晷
+    tot02:
+      initial_sound: s
+      resolution: 榫卯
+    tot04:
+      known_answer: 其他词
 timing:
   fixation_duration: 0.5
   judgment_duration: 20.0

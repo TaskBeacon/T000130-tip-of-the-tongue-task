@@ -1,6 +1,30 @@
 """Pure intended-target scoring; no norms, timing or scheduling infrastructure."""
 import re
 import unicodedata
+from math import isfinite
+from numbers import Real
+
+
+def prepare_protocol(settings, raw, mode):
+    synthetic = mode in ('qa', 'sim')
+    if not synthetic and ('qa' in raw or 'sim' in raw or getattr(settings, 'synthetic_fixture', False)
+                          or getattr(settings, 'synthetic_text', None) or raw['stimuli']['editor'].get('text')):
+        raise ValueError('Human sessions require a blank editor and the research configuration')
+    n = 4 if synthetic else 12
+    if (settings.total_blocks != 1 or settings.total_trials != n or settings.trials_per_block != n
+            or len(settings.conditions) != n or len(set(settings.conditions)) != n
+            or not set(settings.conditions) <= settings.items.keys() or settings.condition_weights is not None):
+        raise ValueError('Expected one unweighted block of distinct definition items')
+    settings.run_mode = mode
+    settings.synthetic_fixture = synthetic
+    settings.block_seed = [int(settings.overall_seed)]
+
+
+def response_stamp(unit):
+    onset, rt = unit.get_state('flip_time'), unit.get_state('rt')
+    if not all(isinstance(v, Real) and not isinstance(v, bool) and isfinite(v) for v in (onset, rt)) or rt < 0:
+        return None
+    return float(onset + rt)
 
 def normalize(text):
     return re.sub(r'[\s，。！？、,.!?；;：:]+','',unicodedata.normalize('NFKC',str(text or '')).lower())
@@ -25,7 +49,7 @@ def score_trial(judgment, known, resolution, verification, initial, count, item,
       recognition_confirmed=recognition,typed_confirmed=typed,
       tot_class='not_tot' if not reported else 'confirmed_intended' if confirmed else 'different_target' if verification=='2' else 'unfamiliar_or_unsure' if verification=='3' else 'unverified',
       known_correct=bool(judgment=='know' and known and known['correct']),
-      spontaneous_resolved=typed,resolution_latency_s=latency if typed else None,
+      spontaneous_resolved=typed,resolution_latency_s=latency if typed and latency is not None and isfinite(latency) and latency>=0 else None,
       verification=verification,
       initial_sound_guess=initial_guess or None,
       initial_sound_usable=bool(confirmed and initial_guess in valid_initials),

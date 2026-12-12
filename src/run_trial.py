@@ -1,9 +1,10 @@
 from psyflow import StimUnit, next_trial_id, set_trial_context
-from .utils import text_attempt, score_trial
+from .utils import text_attempt, score_trial, response_stamp
 
 def run_trial(win,kb,settings,condition,stim_bank,trigger_runtime,block_id=None,block_idx=None):
     trial_id=next_trial_id(); item=settings.items[condition]
     row=dict(trial_id=trial_id,block_id=block_id,block_idx=block_idx,condition=condition,item_id=condition,
+             subject_id=int(settings.subject_id),run_mode=settings.run_mode,schedule_seed=settings.block_seed[0],
              material_version=settings.material_version,definition=item['definition'],target=item['target'],
              resolution_clock='psychopy_flip_time_plus_rt',
              synthetic_fixture=bool(getattr(settings,'synthetic_fixture',False)))
@@ -21,7 +22,7 @@ def run_trial(win,kb,settings,condition,stim_bank,trigger_runtime,block_id=None,
     judgment.capture_response(keys=settings.judgment_keys,duration=settings.judgment_duration,terminate_on_response=True,
         onset_trigger=settings.triggers['judgment_onset'],response_trigger={'1':settings.triggers['judgment_response'],'2':settings.triggers['judgment_tot'],'3':settings.triggers['judgment_dont_know']},timeout_trigger=settings.triggers['judgment_no_response']).to_dict(row)
     state={'1':'know','2':'tot','3':'dont_know'}.get(judgment.get_state('response'),'missing')
-    tot_start=judgment.get_state('flip_time')+judgment.get_state('rt') if state=='tot' else None
+    tot_start=response_stamp(judgment) if state=='tot' else None
     attempts={}; count=None; resolved_at=None; early=False
     phases=['known_answer'] if state=='know' else ['initial_sound','character_count','related_words','resolution'] if state=='tot' else []
     for phase in phases:
@@ -49,10 +50,10 @@ def run_trial(win,kb,settings,condition,stim_bank,trigger_runtime,block_id=None,
             attempts[phase]=attempt; capture.set_state(**attempt)
         if phase=='character_count' and response!=settings.resolved_key: count=response
         if partial and response==settings.resolved_key:
-            resolved_at=capture.get_state('flip_time')+rt;early=True
+            resolved_at=response_stamp(capture);early=True
             row['early_resolution_phase']=phase
-        if phase=='resolution' and attempts[phase]['correct'] and resolved_at is None:
-            resolved_at=capture.get_state('flip_time')+rt
+        if phase=='resolution' and attempts[phase]['correct'] and not early:
+            resolved_at=response_stamp(capture)
         capture.to_dict(row)
     verify=unit('verification',stim_bank.get_and_format('verification_target',target=item['target']),
         stim_bank.get('verification_prompt'),stim_bank.get('verification_options'),keys=settings.verification_keys,duration=settings.verification_duration)
